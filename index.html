@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Jepret Booth - Photobooth Online</title>
+  <meta name="description" content="Photobooth online gratis: pilih frame lucu, foto langsung dari kamera, otomatis masuk frame dan bisa diunduh.">
+  <meta name="theme-color" content="#fff4e0">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23ff7eb6'/%3E%3Crect x='6' y='10' width='20' height='14' rx='4' fill='%23fff'/%3E%3Ccircle cx='16' cy='17' r='4.5' fill='%231d1530'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Pacifico&family=Pixelify+Sans:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="logo" href="#" id="logoLink" aria-label="Jepret Booth, ke beranda">
+      <span class="logo__icon" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><rect x="4" y="9" width="24" height="16" rx="5" fill="#fff" stroke="#1d1530" stroke-width="2.4"/><rect x="10" y="5.5" width="8" height="5" rx="2" fill="#ffd23f" stroke="#1d1530" stroke-width="2.4"/><circle cx="16" cy="17" r="4.6" fill="#ff7eb6" stroke="#1d1530" stroke-width="2.4"/></svg>
+      </span>
+      <span class="logo__text">Jepret<b>Booth</b></span>
+    </a>
+    <span class="top__pill">Gratis · tanpa login · foto tidak diunggah</span>
+  </header>
+
+  <main>
+    <!-- ================= HOME ================= -->
+    <section id="home" class="screen is-active">
+      <div class="hero">
+        <div class="hero__text">
+          <p class="eyebrow">📸 photobooth di browser</p>
+          <h1>Foto lucu,<br><span>langsung jadi</span> di frame!</h1>
+          <p class="hero__sub">Pilih frame favoritmu, senyum ke kamera, dan fotonya otomatis masuk ke frame. Tinggal unduh dan pamerin.</p>
+          <a class="btn btn--primary btn--lg" href="#picker" id="ctaBtn">Pilih frame sekarang</a>
+          <ol class="steps">
+            <li><b>1</b> Pilih frame</li>
+            <li><b>2</b> Foto otomatis</li>
+            <li><b>3</b> Unduh</li>
+          </ol>
+        </div>
+        <div class="hero__art" aria-hidden="true">
+          <div class="hero__card hero__card--1"><canvas id="heroA"></canvas></div>
+          <div class="hero__card hero__card--2"><canvas id="heroB"></canvas></div>
+          <div class="hero__card hero__card--3"><canvas id="heroC"></canvas></div>
+          <span class="sticker sticker--1">✦</span>
+          <span class="sticker sticker--2">♥</span>
+          <span class="sticker sticker--3">★</span>
+        </div>
+      </div>
+
+      <section class="picker" id="picker">
+        <div class="picker__head">
+          <h2>Pilih layout &amp; frame</h2>
+          <p class="muted">Ketuk salah satu frame untuk mulai foto.</p>
+        </div>
+        <div class="tabs" id="layoutTabs" role="tablist" aria-label="Pilih layout"></div>
+        <div class="cats" id="catBar" role="group" aria-label="Kategori frame"></div>
+        <div class="gallery" id="gallery"></div>
+      </section>
+    </section>
+
+    <!-- ================= BOOTH ================= -->
+    <section id="booth" class="screen">
+      <div class="bar">
+        <button class="btn btn--ghost" type="button" id="backHome">← Ganti frame</button>
+        <p class="bar__title"><span id="boothFrameName">Frame</span> · <span id="boothLayoutName">Layout</span></p>
+      </div>
+
+      <div class="booth">
+        <div class="card cam">
+          <div class="cam__view" id="camView">
+            <video id="video" autoplay muted playsinline></video>
+            <div class="cam__badge" id="shotBadge">Siap foto</div>
+            <div class="cam__count" id="count" aria-live="assertive"></div>
+            <div class="cam__flash" id="flash"></div>
+            <div class="cam__msg" id="camMsg" hidden>
+              <p class="cam__msgtitle" id="camMsgTitle">Kamera belum aktif</p>
+              <p id="camMsgText"></p>
+              <button class="btn btn--primary" type="button" id="retryCam">Coba lagi</button>
+            </div>
+          </div>
+
+          <div class="ctrl">
+            <div class="ctrl__row">
+              <span class="ctrl__label">Timer</span>
+              <div class="seg" id="timerSeg" role="group" aria-label="Timer hitung mundur">
+                <button type="button" data-t="3" class="is-on">3 detik</button>
+                <button type="button" data-t="5">5 detik</button>
+                <button type="button" data-t="10">10 detik</button>
+              </div>
+            </div>
+            <div class="ctrl__row" id="filterRow">
+              <span class="ctrl__label">Filter</span>
+              <div class="chips" id="filterChips" role="group" aria-label="Filter foto"></div>
+            </div>
+            <div class="ctrl__buttons">
+              <button class="btn btn--primary btn--lg" type="button" id="startBtn" disabled>📸 Mulai foto</button>
+              <button class="btn btn--danger btn--lg" type="button" id="stopBtn" hidden>Berhenti</button>
+              <button class="btn btn--ghost" type="button" id="flipBtn" title="Ganti kamera depan/belakang">🔄 Ganti kamera</button>
+              <label class="btn btn--ghost" for="uploadInput" title="Pakai foto dari galeri">🖼️ Dari galeri</label>
+              <input type="file" id="uploadInput" accept="image/*" multiple hidden>
+            </div>
+          </div>
+        </div>
+
+        <aside class="card live">
+          <p class="live__title">Hasil sementara</p>
+          <div class="live__art"><canvas id="liveCanvas"></canvas></div>
+          <div class="thumbs" id="thumbs"></div>
+          <p class="muted live__hint">Ketuk kotak foto untuk mengulang satu foto saja.</p>
+          <button class="btn btn--primary btn--block" type="button" id="toResult" disabled>Lihat hasil →</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= RESULT ================= -->
+    <section id="result" class="screen">
+      <div class="bar">
+        <button class="btn btn--ghost" type="button" id="backBooth">← Foto ulang</button>
+        <p class="bar__title">Hasil fotomu 🎉</p>
+      </div>
+
+      <div class="result">
+        <div class="card result__art">
+          <canvas id="resultCanvas"></canvas>
+        </div>
+
+        <div class="card result__side">
+          <div class="actions">
+            <button class="btn btn--primary btn--lg btn--block" type="button" id="dlBtn">⬇ Unduh foto (PNG)</button>
+            <button class="btn btn--ghost btn--block" type="button" id="shareBtn" hidden>📤 Bagikan</button>
+            <button class="btn btn--ghost btn--block" type="button" id="againBtn">🔁 Foto ulang semua</button>
+          </div>
+
+          <div class="field">
+            <label for="capInput">Tulisan di frame</label>
+            <input id="capInput" type="text" maxlength="24" placeholder="photobooth" autocomplete="off">
+            <label class="switch">
+              <input type="checkbox" id="dateToggle" checked>
+              <span class="switch__track" aria-hidden="true"></span>
+              <span>Tampilkan tanggal</span>
+            </label>
+          </div>
+
+          <div class="swap">
+            <p class="swap__title">Ganti frame (foto tetap sama)</p>
+            <div class="swap__row" id="swapRow"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Foto diproses langsung di browser kamu dan <b>tidak dikirim ke server mana pun</b>. Frame dibuat orisinal untuk Jepret Booth.</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
